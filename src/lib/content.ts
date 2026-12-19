@@ -79,6 +79,8 @@ export const projects = [
     title: "PoQu-RISC-V",
     subtitle: "RISC-V SoC with an ML-DSA NTT accelerator",
     image: "/projects/poqu-riscv.webp",
+    imageSrcSet:
+      "/projects/poqu-riscv-480.webp 480w, /projects/poqu-riscv-640.webp 640w, /projects/poqu-riscv-800.webp 800w, /projects/poqu-riscv-1200.webp 1200w, /projects/poqu-riscv.webp 1600w",
     imageFit: "contain" as const,
     tags: ["SystemVerilog", "FPGA", "Ibex", "Artix-7"],
     links: [{ label: "GitHub", href: "https://github.com/mad0x7/PoQu-RISCV" }] as ProjectLink[],
@@ -92,6 +94,8 @@ export const projects = [
     title: "CMOS Transimpedance Amplifier",
     subtitle: "Two-stage TIA for nanoampere inputs, SCL 180 nm",
     image: "/projects/cmos-tia.webp",
+    imageSrcSet:
+      "/projects/cmos-tia-480.webp 480w, /projects/cmos-tia-640.webp 640w, /projects/cmos-tia-800.webp 800w, /projects/cmos-tia-1200.webp 1200w, /projects/cmos-tia.webp 1600w",
     imageFit: "cover" as const,
     tags: ["Cadence Virtuoso", "Spectre", "180 nm PDK", "Analog design"],
     links: [] as ProjectLink[],
@@ -105,6 +109,8 @@ export const projects = [
     title: "Sky Sentinels",
     subtitle: "Drone surveillance system, Smart India Hackathon 2024",
     image: "/projects/sky-sentinels.webp",
+    imageSrcSet:
+      "/projects/sky-sentinels-480.webp 480w, /projects/sky-sentinels-640.webp 640w, /projects/sky-sentinels-800.webp 800w, /projects/sky-sentinels.webp 1200w",
     imageFit: "cover" as const,
     tags: ["Raspberry Pi", "APM 2.8", "YOLO", "Stereo vision"],
     links: [] as ProjectLink[],
@@ -118,6 +124,8 @@ export const projects = [
     title: "TENG Analysis",
     subtitle: "Triboelectric nanogenerator model in COMSOL",
     image: "/projects/teng.webp",
+    imageSrcSet:
+      "/projects/teng-480.webp 480w, /projects/teng-640.webp 640w, /projects/teng-800.webp 800w, /projects/teng.webp 1092w",
     imageFit: "cover" as const,
     tags: ["COMSOL Multiphysics", "Modeling", "Sensing"],
     links: [] as ProjectLink[],

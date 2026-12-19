@@ -79,12 +79,9 @@ export function ASCIIName() {
     let ready = false;
     let lastCell = -1;
     let timeout = 0;
-
-    const piece = document.createElement("ascii-cinema");
-    piece.className = "hero-cinema block h-full w-full";
-    piece.setAttribute("look", LOOK);
-    piece.setAttribute("text", profile.asciiName);
-    piece.setAttribute("label", `${profile.name} — interactive wordmark`);
+    let waitTimeout = 0;
+    let observer: ResizeObserver | null = null;
+    let piece: (HTMLElement & { stage?: Stage }) | null = null;
 
     const onFail = () => {
       if (alive) setFailed(true);
@@ -93,61 +90,92 @@ export function ASCIIName() {
       ready = true;
       window.clearTimeout(timeout);
     };
-    piece.addEventListener("error", onFail);
-    piece.addEventListener("ready", onReady);
-    host.appendChild(piece);
 
-    const stage = (piece as HTMLElement & { stage?: Stage }).stage;
+    const removePiece = () => {
+      if (!piece) return;
+      piece.removeEventListener("error", onFail);
+      piece.removeEventListener("ready", onReady);
+      piece.remove();
+      piece = null;
+    };
 
-    // Missing script, no WebGL2, or a failed load: show the text fallback.
-    if (!stage || !stage.supported) {
-      onFail();
-      return () => {
-        alive = false;
-        window.clearTimeout(timeout);
-        piece.removeEventListener("error", onFail);
-        piece.removeEventListener("ready", onReady);
-        piece.remove();
+    const start = () => {
+      if (!alive) return;
+
+      const el = document.createElement("ascii-cinema") as HTMLElement & {
+        stage?: Stage;
       };
+      piece = el;
+      el.className = "hero-cinema block h-full w-full";
+      el.setAttribute("look", LOOK);
+      el.setAttribute("text", profile.asciiName);
+      el.setAttribute("label", `${profile.name} — interactive wordmark`);
+
+      el.addEventListener("error", onFail);
+      el.addEventListener("ready", onReady);
+      host.appendChild(el);
+
+      const stage = el.stage;
+
+      // No WebGL2 or a failed load: show the text fallback.
+      if (!stage || !stage.supported) {
+        onFail();
+        return;
+      }
+
+      el.shadowRoot
+        ?.querySelector("canvas")
+        ?.addEventListener("webglcontextlost", onFail);
+
+      // The piece lowers its grid resolution when frames are slow, which makes
+      // the characters bigger and the name muddy. Keep the grid fixed.
+      stage.autoQuality = false;
+      stage.onFrame = (t) => {
+        if (t >= HOLD_SECONDS) stage.t = t - HOLD_SECONDS;
+      };
+
+      const resize = () => {
+        const width = host.getBoundingClientRect().width;
+        if (width < 16) return;
+        const cols =
+          width < COMPACT_MAX_WIDTH ? COMPACT_COLS : Math.round(width / NATIVE_CELL_PX);
+        const cell = width / cols;
+        if (Math.abs(cell - lastCell) < 0.01) return;
+        lastCell = cell;
+        stage.setCell(cell);
+      };
+
+      observer = new ResizeObserver(resize);
+      observer.observe(host);
+      resize();
+
+      timeout = window.setTimeout(() => {
+        if (!ready && alive) setFailed(true);
+      }, LOAD_TIMEOUT_MS);
+    };
+
+    // The title script is deferred. If it has not run yet, wait for the
+    // element to be registered instead of failing immediately. If it is still
+    // missing after LOAD_TIMEOUT_MS, show the text fallback.
+    if (customElements.get("ascii-cinema")) {
+      start();
+    } else {
+      waitTimeout = window.setTimeout(onFail, LOAD_TIMEOUT_MS);
+      customElements
+        .whenDefined("ascii-cinema")
+        .then(() => {
+          window.clearTimeout(waitTimeout);
+          start();
+        })
+        .catch(onFail);
     }
-
-    piece.shadowRoot
-      ?.querySelector("canvas")
-      ?.addEventListener("webglcontextlost", onFail);
-
-    // The piece lowers its grid resolution when frames are slow, which makes
-    // the characters bigger and the name muddy. Keep the grid fixed.
-    stage.autoQuality = false;
-    stage.onFrame = (t) => {
-      if (t >= HOLD_SECONDS) stage.t = t - HOLD_SECONDS;
-    };
-
-    const resize = () => {
-      const width = host.getBoundingClientRect().width;
-      if (width < 16) return;
-      const cols =
-        width < COMPACT_MAX_WIDTH ? COMPACT_COLS : Math.round(width / NATIVE_CELL_PX);
-      const cell = width / cols;
-      if (Math.abs(cell - lastCell) < 0.01) return;
-      lastCell = cell;
-      stage.setCell(cell);
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
-    resize();
-
-    timeout = window.setTimeout(() => {
-      if (!ready && alive) setFailed(true);
-    }, LOAD_TIMEOUT_MS);
 
     return () => {
       alive = false;
       window.clearTimeout(timeout);
-      observer.disconnect();
-      piece.removeEventListener("error", onFail);
-      piece.removeEventListener("ready", onReady);
-      piece.remove();
+      window.clearTimeout(waitTimeout);
+      observer?.disconnect();
+      removePiece();
     };
   }, []);
 

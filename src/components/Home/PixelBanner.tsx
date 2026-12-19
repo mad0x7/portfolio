@@ -18,6 +18,8 @@ export function PixelBanner() {
     >
       <img
         src="/banner/type2-dark.webp"
+        srcSet="/banner/type2-dark-768.webp 768w, /banner/type2-dark-1280.webp 1280w, /banner/type2-dark-1440.webp 1440w, /banner/type2-dark-1728.webp 1728w, /banner/type2-dark.webp 2172w"
+        sizes="100vw"
         alt=""
         width={2172}
         height={530}

@@ -247,6 +247,35 @@ Stage 8–10 (favicon, git and security hardening, 2026-12-19):
   `connect-src` allows `https://api.web3forms.com`. Typecheck, lint and
   build pass.
 
+Stage 11 (post-Stage-10 hardening and performance, 2026-12-19):
+
+- Lint warnings classified (87 total, 0 errors): 85 are in the supplied
+  minified `public/ascii-cinema-two-truths.js` (83 `no-unused-expressions`,
+  2 `no-unused-vars`; third-party piece, not edited); 1 `react(purity)` in
+  `Footer.tsx` (`new Date().getFullYear()` during render, harmless, no SSR);
+  1 `react(only-export-components)` in `src/lib/theme.tsx` (fast-refresh
+  development hint only). None affect correctness, accessibility or
+  production behaviour; no code changes made for them.
+- Responsive images: `scripts/prepare-assets.mjs` now writes width variants
+  at the same quality: banner 768/1280/1440/1728 plus 2172; projects 480/640/
+  800 (and 1200 where smaller than the full file). `PixelBanner` has `srcSet`
+  + `sizes="100vw"`; `ProjectCards` uses `imageSrcSet` from `content.ts` +
+  `sizes`. Full-size files are byte-identical to before.
+- ASCII Cinema: script tag is `defer`; `ASCIIName` waits for
+  `customElements.whenDefined("ascii-cinema")` with the existing 10 s timeout
+  before showing the fallback. Tested with a 3 s delayed script: the WebGL
+  canvas still renders.
+- CSP unchanged and retested on the production build: zero violations, no
+  console errors; favicon paths `/favicon.svg`, `/favicon-16.png`,
+  `/favicon-32.png`, `/apple-touch-icon.png` all return 200; fonts, images,
+  `/resume.pdf`, dark/light themes, ASCII Cinema, FlowField and helix work.
+- Lighthouse (local server applying `vercel.json` headers; no gzip, so
+  text-compression and HTML cache audits are server artifacts): mobile
+  51 -> 56 perf, FCP 3.2 -> 3.1 s, LCP 4.7 -> 4.0 s, TTI 6.9 -> 5.7 s,
+  TBT 1360 -> 1380 ms; desktop 95 -> 92 perf, LCP 0.9 -> 0.8 s, TTI 1.5 ->
+  1.3 s, TBT 160 -> 230 ms (the deferred title script now evaluates inside
+  the TBT window). A11y 98, BP 100, SEO 100 on both.
+
 ## Known issues / notes
 
 - `resume.pdf` was copied to `public/resume.pdf`, so `/resume.pdf` now works.

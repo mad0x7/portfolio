@@ -602,6 +602,26 @@ blurred the letters. The fix keeps the supplied WebGL piece at every size.
   allowed by `connect-src`. No site content, components, tokens or assets
   were changed.
 
+## D40. Responsive images and deferred title script — Final for stage 11
+
+- Chosen: generate smaller WebP width variants with the existing `sharp`
+  script at the same quality as the full image (no quality reduction);
+  banner `srcSet` 768/1280/1440/1728/2172 with `sizes="100vw"`; project
+  cards `srcSet` 480/640/800(/1200) with `sizes="(min-width: 1024px)
+  508px, (min-width: 768px) calc(50vw - 6rem), calc(100vw - 76px)"`.
+  Full-size files stay byte-identical.
+- ASCII Cinema script loads with `defer`. `ASCIIName` waits for
+  `customElements.whenDefined("ascii-cinema")` (10 s limit) before showing
+  the fallback, so a late script no longer triggers an immediate fallback.
+  The WebGL look, hold logic, grid and responsive sizing are unchanged.
+- Verification: production build with enforced CSP; zero CSP violations,
+  no console errors; delayed-script test passes. Lighthouse mobile perf
+  51 -> 56, LCP 4.7 -> 4.0 s; desktop perf 95 -> 92, LCP 0.9 -> 0.8 s,
+  TBT 160 -> 230 ms (deferred script evaluates after first paint).
+- Rejected: lowering image quality to satisfy the audit; changing the
+  FlowField algorithm or tuning; editing the supplied minified title script
+  to silence lint warnings; changing the CSP.
+
 ## Open questions for the user
 
 1. ~~Light palette~~ — approved as an inversion (D5).

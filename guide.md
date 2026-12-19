@@ -118,10 +118,13 @@ src/components/
 
 public/                      Files served at the site root (/...).
   ascii-cinema-two-truths.js Supplied hero title web component.
-  banner/type2-dark.webp     Banner image actually used.
+  banner/type2-dark.webp     Banner image actually used (2172px source).
+  banner/type2-dark-*.webp   Banner width variants (768, 1280, 1440, 1728).
   banner/type2-light.webp    Unused (light theme inverts the dark image).
   fonts/*.woff2              Departure Mono, IBM Plex Mono, Silkscreen.
-  projects/*.webp            Four project images.
+  projects/*.webp            Four project images + width variants
+                             (-480, -640, -800, -1200 where smaller
+                             than the full image).
   resume.pdf                 Resume download target (/resume.pdf).
   favicon.svg                Custom M monogram favicon (SVG, linked in index.html).
   favicon-16.png, favicon-32.png  PNG favicon fallbacks (16 and 32 px).
@@ -484,9 +487,13 @@ more code.
 ### E. Hero title (`Home/ASCIIName.tsx`)
 
 The title is the supplied WebGL web component. `index.html` loads
-`/ascii-cinema-two-truths.js`, which registers `<ascii-cinema>`. `ASCIIName`
+`/ascii-cinema-two-truths.js` with `defer`, so it does not block first paint;
+it registers `<ascii-cinema>` before the React app runs its effects. `ASCIIName`
 creates the tag in a `useEffect`, sets its attributes, mounts it, and patches
-its `stage`.
+its `stage`. If the script has not run yet, `ASCIIName` waits for
+`customElements.whenDefined("ascii-cinema")` (up to 10 s) instead of failing
+at once; after 10 s, or on a missing stage, no WebGL2, an `error` event, a lost
+context or a missing ready signal, it shows the plain-text fallback.
 
 Things you can change:
 
@@ -572,8 +579,12 @@ To remove the title completely: see 7C, plus remove
 - Dissolve: the `mask-image` classes fade the bottom 42% of the strip, and two
   gradient overlays (`to-bg` bottom, `from-bg` sides) blend it into the page.
   Both read `--bg`, so they follow the theme.
-- Swap the image: put the new file in `public/banner/`, change the `src`, and
-  update `width`/`height` attributes to its pixel size.
+- Swap the image: put the new file in `public/banner/`, change the `src`,
+  `srcSet` and `sizes="100vw"`, and update `width`/`height` attributes to its
+  pixel size.
+- Responsive delivery: `srcSet` lists the width variants (`-768`, `-1280`,
+  `-1440`, `-1728`, full `2172w`) and `sizes="100vw"` because the strip spans
+  the viewport. The browser picks one file for the screen and pixel ratio.
 
 ### G. Flow field (`components/background/FlowField.tsx`)
 
@@ -727,7 +738,10 @@ two columns from `md` up and one column below that.
   sync when you rename one.
 - **Add an image:** put the WebP in `public/projects/`, then add a job to
   `scripts/prepare-assets.mjs` if it comes from `references/` and run
-  `npm run assets`.
+  `npm run assets` (it writes the full image and the smaller width variants).
+  Add `imageSrcSet` to the project in `content.ts` listing the variants with
+  their `w` widths. Cards use `sizes="(min-width: 1024px) 508px, (min-width:
+  768px) calc(50vw - 6rem), calc(100vw - 76px)"` and `loading="lazy"`.
 - **Remove a project:** delete the object. Nothing else points at it.
 - **Project links:** no project has a verified URL yet, so every `links` array
   is empty and the card shows two muted placeholder icons (GitHub and an
@@ -850,8 +864,11 @@ Copy out what you need.
 
 - `npm run assets` runs `scripts/prepare-assets.mjs`: reads the banner PNGs and
   project screenshots from `references/`, converts them with `sharp` into WebP
-  files in `public/banner/` and `public/projects/`. Edit the `jobs` array to
-  change sizes, quality (0–100) or add files. Originals stay untouched.
+  files in `public/banner/` and `public/projects/`, and writes the smaller
+  width variants (`<name>-<width>.webp`) listed in each job's `variants`
+  array. All variants use the same quality as the full image. Edit the `jobs`
+  array to change sizes, quality (0–100) or add files. Originals stay
+  untouched.
 - `npm run fonts` runs `scripts/convert-fonts.mjs`: converts any `.ttf` in
   `public/fonts/` to `.woff2` next to it using `wawoff2`. The site loads WOFF2
   only.

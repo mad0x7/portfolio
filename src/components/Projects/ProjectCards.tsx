@@ -58,6 +58,8 @@ export function ProjectCards() {
             <div className="overflow-hidden rounded-md border border-line bg-bg-2">
               <img
                 src={project.image}
+                srcSet={project.imageSrcSet}
+                sizes="(min-width: 1024px) 508px, (min-width: 768px) calc(50vw - 6rem), calc(100vw - 76px)"
                 alt={`${project.title} project image`}
                 loading="lazy"
                 decoding="async"
