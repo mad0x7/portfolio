@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Fonts — working copies in /public/fonts, taken from references/fonts/.
+   All three are served as WOFF2 (see scripts/convert-fonts.mjs).
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/fonts/Silkscreen-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens.
+   Dark palette is final for this stage. The light palette is a provisional
+   inversion of the dark tokens (user: "invert the colours"), not a final design.
+   Add or change values here only; components read the tokens.
+--------------------------------------------------------------------------- */
+:root {
+  --bg: #080808;
+  --bg-2: #111111;
+  --line: #292929;
+  --muted: #929292;
+  --fg: #d8d8d8;
+  --hl: #ffffff;
+  --flow-ink: 255 255 255;
+  --flow-alpha: 0.65;
+  --banner-filter: grayscale(1) brightness(0.82) contrast(0.92);
+
+  /* Layout: shared by Container, Section, Home, Footer and the nav rail.
+     --content-max is the inner content width. --rail-clear is the minimum
+     outer margin from lg up; it is larger than rail offset + rail width, so
+     the floating rail sits inside the right outer margin, not in its own
+     column. */
+  --rail-w: 5rem;
+  --rail-clear: 7rem;
+  --content-max: 70rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f7f7;
+  --bg-2: #eeeeee;
+  --line: #d6d6d6;
+  --muted: #6d6d6d;
+  --fg: #272727;
+  --hl: #000000;
+  --flow-ink: 40 40 40;
+  --flow-alpha: 0.45;
+  --banner-filter: grayscale(1) invert(1) contrast(1.08) brightness(0.94);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-fg: var(--fg);
+  --color-hl: var(--hl);
+
+  --font-heading: "Departure Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--fg);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--hl);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    color: var(--hl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Banner: one image for both themes. The light theme inverts it through
+   --banner-filter, so the clouds stay dark against the light page. */
+
+/* Hero title: the ASCII Cinema piece draws on an opaque black canvas, so
+   screen blending lets the flow field show through its dark areas. Light mode
+   inverts the piece and multiplies it onto the page. */
+.hero-cinema {
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .hero-cinema {
+  mix-blend-mode: multiply;
+  filter: invert(1);
+}
+
+/* Footer helix: fade in once the first frame exists, and dissolve the top edge
+   into the page. The hero wordmark fades in with it for the same reason. */
+.helix-canvas {
+  opacity: 0;
+  animation: helix-in 700ms ease 600ms forwards;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 100%);
+}
+
+@keyframes helix-in {
+  to {
+    opacity: 1;
+  }
+}
