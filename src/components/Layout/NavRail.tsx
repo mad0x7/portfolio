@@ -26,11 +26,15 @@ export function NavRail({ active }: { active: SectionId }) {
 
   const go = useCallback((id: SectionId) => {
     setOpen(false);
+    buttonRef.current?.focus();
     scrollToSection(id);
   }, []);
 
   useEffect(() => {
     if (!open) return;
+
+    // Move focus into the panel so keyboard users start inside the menu.
+    panelRef.current?.querySelector<HTMLElement>("button")?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

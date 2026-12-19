@@ -622,6 +622,27 @@ blurred the letters. The fix keeps the supplied WebGL piece at every size.
   FlowField algorithm or tuning; editing the supplied minified title script
   to silence lint warnings; changing the CSP.
 
+## D41. Accessibility, budget cleanup and robots — Final for stage 11
+
+- Headings: FEATURED WORK and CURRENTLY EXPLORING changed from `h3` to `h2`
+  with the same classes. They are real subsections of the page, so the order
+  is h1 -> h2 -> h3. Visual style unchanged.
+- Contrast: light `--muted` `#6d6d6d` -> `#676767` (4.88:1 on `#eeeeee`).
+  No new colour family; dark palette untouched. Placeholders use
+  `placeholder:text-muted` instead of `text-muted/70` (6.44:1 dark on
+  `#080808`, 5.28:1 light on `#f7f7f7`).
+- Mobile INDEX menu: focus moves to the first item on open; Escape and item
+  clicks return focus to the trigger. Outside click still closes without
+  moving focus. Design unchanged.
+- SEO: `public/robots.txt` with `User-agent: *` and `Allow: /`. No sitemap
+  or canonical URL because no domain is chosen yet.
+- Dependencies: removed `motion` (unused, never imported) and moved `sharp`
+  to devDependencies (only `scripts/prepare-assets.mjs` uses it).
+  package-lock.json updated with `npm install`; no package versions upgraded.
+- Rejected: removing React/lucide usage or code splitting to chase the
+  unused-JS number; lowering image quality; changing the FlowField or the
+  ASCII title; changing the CSP.
+
 ## Open questions for the user
 
 1. ~~Light palette~~ — approved as an inversion (D5).

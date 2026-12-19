@@ -13,7 +13,7 @@ export function FeaturedProjects() {
   return (
     <div className="mt-12">
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-sm tracking-[0.16em] text-muted">FEATURED WORK</h3>
+        <h2 className="text-sm tracking-[0.16em] text-muted">FEATURED WORK</h2>
         {/* <span className="font-pixel text-[10px] uppercase tracking-[0.16em] text-muted">
           {featured.length} projects
         </span> */}

@@ -4,7 +4,7 @@ import { focusNow } from "../../lib/content";
 export function CurrentlyExploring() {
   return (
     <div className="mt-12 max-w-2xl">
-      <h3 className="mb-4 text-sm tracking-[0.16em] text-muted">CURRENTLY EXPLORING</h3>
+      <h2 className="mb-4 text-sm tracking-[0.16em] text-muted">CURRENTLY EXPLORING</h2>
       <ul className="flex flex-wrap gap-2">
         {focusNow.map((item) => (
           <li

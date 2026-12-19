@@ -126,6 +126,7 @@ public/                      Files served at the site root (/...).
                              (-480, -640, -800, -1200 where smaller
                              than the full image).
   resume.pdf                 Resume download target (/resume.pdf).
+  robots.txt                 Allows normal indexing (no sitemap or domain).
   favicon.svg                Custom M monogram favicon (SVG, linked in index.html).
   favicon-16.png, favicon-32.png  PNG favicon fallbacks (16 and 32 px).
   apple-touch-icon.png       Apple touch icon (180 x 180).
@@ -204,7 +205,10 @@ text itself.
 | `--hl` | `#ffffff` | `text-hl` | Headings, highlights |
 
 Light palette = provisional inversion: `#f7f7f7`, `#eeeeee`, `#d6d6d6`,
-`#6d6d6d`, `#272727`, `#000000`. Light mode is deferred by the user.
+`#676767`, `#272727`, `#000000`. Light mode is deferred by the user. The light
+`--muted` is `#676767` so muted text reaches WCAG AA on `#eeeeee` (4.88:1)
+and on `#f7f7f7` (5.28:1). Form placeholders use `placeholder:text-muted`
+(full muted, no opacity) so they reach the same contrast in both themes.
 
 ### Other tokens
 
@@ -785,8 +789,11 @@ two columns from `md` up and one column below that.
   larger than `--rail-w` plus the right offset.
 - Mobile and tablet (below `lg`): the rail is hidden. A small round menu button
   sits at the bottom-right. It opens a panel with the same four entries and
-  the theme switch. The panel closes on a link click, `Escape`, or a click
-  outside it.
+  the theme switch. Keyboard: opening the panel moves focus to its first item.
+  `Escape` closes it and returns focus to the menu button. Choosing an item
+  closes the panel, returns focus to the menu button and scrolls to the
+  section. A click outside closes the panel. Focus outlines use the global
+  `:focus-visible` rule.
 - To add or rename an entry: edit `SECTIONS` in `src/lib/sections.ts`. The
   rail, the mobile panel and scroll-spy all use that list.
 - To change the rail width or spacing: edit `--rail-w` in `src/index.css` and
@@ -896,8 +903,9 @@ Things that look broken but are not:
 - The flow field is dim on purpose. It sits behind the text and should stay
   weaker than it.
 - The hero title does not swing. That is D27 (see 7E).
-- The contact form does not send. That is intentional until an endpoint is
-  added.
+- The contact form sends through Web3Forms when `VITE_WEB3FORMS_ACCESS_KEY`
+  is set in `.env.local`. Without a key it shows an error and points to the
+  email link.
 - The blog says "Coming later".
 
 ---
@@ -966,8 +974,9 @@ These came from Madhav during the build:
    block stays hidden until Madhav adds entries.
 8. **Hero title on real devices** — checked in headless Chrome; frame rate on
    a real GPU and phone was not measured.
-9. **Deployment** — no host, no domain, no git repository, no social preview
-   image, no sitemap or robots file.
+9. **Deployment** — local git repository on `main` (no remote yet), no host,
+   no domain, no social preview image, no sitemap. `robots.txt` allows normal
+   indexing; add a sitemap once the domain is chosen.
 10. **Tests** — none. Changes are checked by typecheck, build and looking at the
     page.
 

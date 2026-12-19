@@ -28,8 +28,9 @@ subsection inside About.
 
 React 19, Vite 8, TypeScript, Tailwind CSS v4 (via `@tailwindcss/vite`),
 Lucide React, Canvas 2D, and the supplied ASCII Cinema WebGL web component
-for the hero title. `sharp` converts images, `wawoff2` converts fonts.
-Motion for React is installed but no longer used after the sidebar was dropped.
+for the hero title. `sharp` converts images, `wawoff2` converts fonts. Both
+are build-time devDependencies. Motion was removed (never imported after the
+sidebar was dropped).
 
 ## Commands
 
@@ -275,6 +276,40 @@ Stage 11 (post-Stage-10 hardening and performance, 2026-12-19):
   TBT 1360 -> 1380 ms; desktop 95 -> 92 perf, LCP 0.9 -> 0.8 s, TTI 1.5 ->
   1.3 s, TBT 160 -> 230 ms (the deferred title script now evaluates inside
   the TBT window). A11y 98, BP 100, SEO 100 on both.
+
+Stage 11 final pass (production optimization and accessibility, 2026-12-19):
+
+- Heading hierarchy fixed: FEATURED WORK and CURRENTLY EXPLORING are now `h2`
+  (same classes, same look), so order is h1 -> h2 -> h3 everywhere.
+- Contrast: light `--muted` changed `#6d6d6d` -> `#676767` (4.88:1 on
+  `#eeeeee`, 5.28:1 on `#f7f7f7`); dark stays `#929292`. Form placeholders
+  use `placeholder:text-muted` (full muted). Lighthouse colour-contrast
+  passes; accessibility score is 100 on mobile and desktop.
+- Mobile menu: opening moves focus to the first item; Escape and item clicks
+  close the panel and return focus to the menu button.
+- `public/robots.txt` added (`User-agent: *` / `Allow: /`); no domain or
+  sitemap invented.
+- Dependencies: removed unused `motion` (with `framer-motion`, `motion-dom`,
+  `motion-utils` from the lock file) and moved `sharp` to devDependencies.
+  Lock file updated by npm install; no other package changed. `npm audit`:
+  0 vulnerabilities. The shipped JS bundle is unchanged in content (motion
+  was never imported); it is 264.3 kB raw / 83.1 kB gzip because of the new
+  strings and handlers.
+- Project images now carry explicit `width`/`height` attributes (intrinsic
+  pixel sizes) in addition to the `aspect-[16/10]` box; CLS stays 0 / 0.001.
+- Lighthouse (local server with `vercel.json` headers; mobile emulated): perf
+  59, a11y 100, BP 100, SEO 100; FCP 3.0 s, LCP 3.9 s, TBT 1200 ms, CLS 0,
+  SI 3.0 s, TTI 5.3 s. Desktop: perf 93, a11y 100, BP 100, SEO 100; FCP
+  0.6 s, LCP 0.8 s, TBT 200 ms, CLS 0.001, SI 0.8 s, TTI 1.2 s. Stage 9
+  baseline (different environment): mobile perf 62, LCP 3.4 s, TBT 1690 ms;
+  desktop perf 99, LCP 0.7 s, TBT 90 ms; a11y 98, BP 96, SEO 92 on both.
+- Remaining Lighthouse notes: CSS is the only render-blocking resource; the
+  unused-JS estimate (~121 kB) is from the React bundle; small image waste
+  remains on two project images and the desktop banner. Text-compression and
+  HTML-cache findings come from the local test server (no gzip), not the site.
+- Verified production preview at 1440, 390 and 320 px in dark and light:
+  ASCII Cinema, FlowField, fonts, images, resume, favicons, robots.txt and the
+  mobile menu all work with the enforced CSP and no console errors.
 
 ## Known issues / notes
 

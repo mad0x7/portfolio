@@ -79,6 +79,8 @@ export const projects = [
     title: "PoQu-RISC-V",
     subtitle: "RISC-V SoC with an ML-DSA NTT accelerator",
     image: "/projects/poqu-riscv.webp",
+    imageWidth: 1600,
+    imageHeight: 900,
     imageSrcSet:
       "/projects/poqu-riscv-480.webp 480w, /projects/poqu-riscv-640.webp 640w, /projects/poqu-riscv-800.webp 800w, /projects/poqu-riscv-1200.webp 1200w, /projects/poqu-riscv.webp 1600w",
     imageFit: "contain" as const,
@@ -94,6 +96,8 @@ export const projects = [
     title: "CMOS Transimpedance Amplifier",
     subtitle: "Two-stage TIA for nanoampere inputs, SCL 180 nm",
     image: "/projects/cmos-tia.webp",
+    imageWidth: 1600,
+    imageHeight: 873,
     imageSrcSet:
       "/projects/cmos-tia-480.webp 480w, /projects/cmos-tia-640.webp 640w, /projects/cmos-tia-800.webp 800w, /projects/cmos-tia-1200.webp 1200w, /projects/cmos-tia.webp 1600w",
     imageFit: "cover" as const,
@@ -109,6 +113,8 @@ export const projects = [
     title: "Sky Sentinels",
     subtitle: "Drone surveillance system, Smart India Hackathon 2024",
     image: "/projects/sky-sentinels.webp",
+    imageWidth: 1200,
+    imageHeight: 1600,
     imageSrcSet:
       "/projects/sky-sentinels-480.webp 480w, /projects/sky-sentinels-640.webp 640w, /projects/sky-sentinels-800.webp 800w, /projects/sky-sentinels.webp 1200w",
     imageFit: "cover" as const,
@@ -124,6 +130,8 @@ export const projects = [
     title: "TENG Analysis",
     subtitle: "Triboelectric nanogenerator model in COMSOL",
     image: "/projects/teng.webp",
+    imageWidth: 1092,
+    imageHeight: 1020,
     imageSrcSet:
       "/projects/teng-480.webp 480w, /projects/teng-640.webp 640w, /projects/teng-800.webp 800w, /projects/teng.webp 1092w",
     imageFit: "cover" as const,

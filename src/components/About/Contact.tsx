@@ -167,7 +167,7 @@ export function Contact() {
               autoComplete="name"
               required
               maxLength={MAX_NAME}
-              className="w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted/70"
+              className="w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted"
               placeholder="Your name"
             />
           </div>
@@ -183,7 +183,7 @@ export function Contact() {
               autoComplete="email"
               required
               maxLength={MAX_EMAIL}
-              className="w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted/70"
+              className="w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted"
               placeholder="you@example.com"
             />
           </div>
@@ -198,7 +198,7 @@ export function Contact() {
               rows={3}
               required
               maxLength={MAX_MESSAGE}
-              className="w-full resize-y rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted/70"
+              className="w-full resize-y rounded-sm border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted"
               placeholder="Any query?"
             />
           </div>
